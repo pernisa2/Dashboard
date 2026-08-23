@@ -2,7 +2,7 @@
 
 O **Sistema de Conversão** é uma plataforma web desenvolvida para a gestão estratégica de leads, clientes, controle financeiro e acompanhamento de equipe. Focado em alta usabilidade, o sistema oferece um painel administrativo limpo, moderno e intuitivo.
 
-> 🔗 **Acesse o sistema online:** [Clique aqui para abrir a aplicação](https://SEU-LINK-DO-RENDER-AQUI.onrender.com)
+> 🔗 **Acesse o sistema online:** (https://pernisa2.github.io/Dashboard/)
 
 ---
 

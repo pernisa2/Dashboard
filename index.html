@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Conversão - Dashboard</title>
+    <style>
+        :root {
+            --primary-color: #1e293b;
+            --accent-color: #2563eb;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --sidebar-bg: #0f172a;
+            --danger-color: #dc2626; /* Vermelho Quente */
+            --warning-color: #d97706; /* Amarelo Morno */
+            --info-color: #0284c7;    /* Azul Frio */
+            --success-color: #16a34a; /* Verde Ganho */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        /* TELA DE LOGIN */
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .login-card h2 {
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .login-card p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #64748b;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            background: #fff;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--accent-color);
+        }
+
+        .erro-msg {
+            color: var(--danger-color);
+            font-size: 11px;
+            margin-top: 4px;
+            display: none;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background-color: #64748b;
+        }
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        /* LAYOUT DO SISTEMA */
+        #app-screen {
+            display: none;
+            height: 100vh;
+            grid-template-columns: 260px 1fr;
+        }
+
+        aside {
+            background-color: var(--sidebar-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-brand {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border-bottom: 1px solid #1e293b;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+            flex: 1;
+        }
+
+        .sidebar-menu li {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #94a3b8;
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu li:hover, .sidebar-menu li.active {
+            background-color: #1e293b;
+            color: white;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        header {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .user-info {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .content-body {
+            padding: 30px;
+        }
+
+        /* ABAS DO SISTEMA */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* DASHBOARD ESTILO PROFISSIONAL */
+        .dashboard-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-topbar p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .dashboard-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .sub-tabs {
+            display: flex;
+            gap: 15px;
+            border-bottom: 1px solid #cbd5e1;
+            margin-bottom: 20px;
+        }
+
+        .sub-tab-item {
+            padding: 8px 4px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .sub-tab-item.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card-pro {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            position: relative;
+        }
+
+        .card-pro .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .card-pro h3 {
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-pro .icon-badge {
+            font-size: 16px;
+        }
+
+        .card-pro .number {
+            font-size: 26px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 6px;
+        }
+
+        .card-pro .card-footer-text {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* BLOCOS DE TEMPERATURA E ANALISE */
+        .dash-sections-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        @media(max-width: 900px) {
+            .dash-sections-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dash-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .dash-box h4 {
+            font-size: 15px;
+            color: var(--primary-color);
+            margin-bottom: 6px;
+        }
+
+        .dash-box p {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        /* ESTILO DO GRÁFICO DE ROSCA (DONUT CHART) */
+        .donut-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+        .donut-chart {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        /* O furo do meio para virar rosca */
+        .donut-hole {
+            width: 120px;
+            height: 120px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .donut-hole .donut-total-num {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary-color);
+            line-height: 1.1;
+        }
+
+        .donut-hole .donut-total-label {
+            font-size: 10px;
+            color: #64748b;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .donut-legend-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            width: 100%;
+            text-align: center;
+            gap: 10px;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 15px;
+        }
+
+        .legend-item-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .legend-label-top {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 4px;
+        }
+
+        .legend-percent {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 2px;
+        }
+
+        .legend-desc {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot-quente { background-color: var(--danger-color); }
+        .dot-morno { background-color: var(--warning-color); }
+        .dot-frio { background-color: var(--info-color); }
+
+        .temp-row-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .temp-row-item:last-child {
+            border-bottom: none;
+        }
+
+        .temp-info-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* ABA LEADS / CLIENTES */
+        .leads-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 25px;
+            display: none;
+        }
+
+        .panel.mostrar {
+            display: block;
+        }
+
+        .panel h3 {
+            margin-bottom: 16px;
+            color: var(--primary-color);
+            font-size: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        table th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .badge-temp {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .temp-frio { background: #e0f2fe; color: #0284c7; }
+        .temp-morno { background: #fef3c7; color: #d97706; }
+        .temp-quente { background: #fee2e2; color: #dc2626; }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h2>SISTEMA DE CONVERSÃO</h2>
+            <p>Acesse sua plataforma de gestão estratégica</p>
+            <div class="form-group">
+                <label>Usuário</label>
+                <input type="text" id="userInput" placeholder="Digite seu usuário">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="passInput" placeholder="********">
+            </div>
+            <button class="btn" style="width: 100%;" onclick="fazerLogin()">Entrar</button>
+        </div>
+    </div>
+
+    <!-- TELA PRINCIPAL DO SISTEMA -->
+    <div id="app-screen">
+        <aside>
+            <div class="sidebar-brand">SISTEMA DE CONVERSÃO</div>
+            <ul class="sidebar-menu" id="menuLateral">
+                <li class="active" onclick="mudarAba('dashboard', this)">Dashboard</li>
+                <li onclick="mudarAba('leads', this)">Leads / Clientes</li>
+                <li id="menuFinanceiro" onclick="mudarAba('financeiro', this)">Financeiro</li>
+                <li id="menuFuncionarios" onclick="mudarAba('funcionarios', this)">Funcionários</li>
+                <li id="menuContas" onclick="mudarAba('contas', this)">Acessos / Contas</li>
+                <li onclick="fazerLogout()" style="color: #f87171; margin-top: 30px;">Sair</li>
+            </ul>
+        </aside>
+
+        <div class="main-content">
+            <header>
+                <h2>Painel Administrativo</h2>
+                <div class="user-info" id="userNameDisplay">Usuário</div>
+            </header>
+
+            <div class="content-body">
+                
+                <!-- ABA 1: DASHBOARD -->
+                <div id="dashboard" class="tab-content active">
+                    <div class="dashboard-topbar">
+                        <div>
+                            <h3>Dashboard</h3>
+                            <p>Visão geral da performance operacional e funil de leads.</p>
+                        </div>
+                        <div class="dashboard-actions">
+                            <button class="btn btn-secondary" onclick="atualizarDashboard()">Atualizar</button>
+                        </div>
+                    </div>
+
+                    <div class="sub-tabs">
+                        <div class="sub-tab-item active">Geral</div>
+                    </div>
+
+                    <!-- CARDS DE MÉTRICAS -->
+                    <div class="cards-grid">
+                        <div class="card-pro">
+                            <div class="card-header-flex">
+                                <h3>Total de Leads</h3>
+                                <span class="icon-badge">👥</span>
+                            </div>
+                            <div class="number" id="lblTotalLeads">0</div>
+                            <div class="card-footer-text">Soma total de cadastros no CRM</div>
+                        </div>
+
+                        <div class="card-pro" style="border-left: 4px solid var(--danger-color);">
+                            <div class="card-header-flex">
+                                <h3>Leads Quentes</h3>
+                                <span class="icon-badge">🔥</span>
+                            </div>
+                            <div class="number" id="lblQuentes">0</div>
+                            <div class="card-footer-text">Alta prioridade de conversão</div>
+                        </div>
+
+                        <div class="card-pro" style="border-left: 4px solid var(--warning-color);">
+                            <div class="card-header-flex">
+                                <h3>Leads Mornos</h3>
+                                <span class="icon-badge">⚖️</span>
+                            </div>
+                            <div class="number" id="lblMornos">0</div>
+                            <div class="card-footer-text">Em fase de nutrição</div>
+                        </div>
+
+                        <div class="card-pro" style="border-left: 4px solid var(--info-color);">
+                            <div class="card-header-flex">
+                                <h3>Leads Frios</h3>
+                                <span class="icon-badge">❄️</span>
+                            </div>
+                            <div class="number" id="lblFrios">0</div>
+                            <div class="card-footer-text">Baixa interação recente</div>
+                        </div>
+                    </div>
+
+                    <!-- SEGUNDA LINHA DE CARDS FINANCEIROS -->
+                    <div class="cards-grid">
+                        <div class="card-pro" style="border-left: 4px solid var(--success-color);">
+                            <div class="card-header-flex">
+                                <h3>Valor Ganho no Mês</h3>
+                                <span class="icon-badge">💵</span>
+                            </div>
+                            <div class="number" id="lblGanhoMes">R$ 0,00</div>
+                            <div class="card-footer-text">Receita faturada no mês atual</div>
+                        </div>
+
+                        <div class="card-pro" style="border-left: 4px solid #8b5cf6;">
+                            <div class="card-header-flex">
+                                <h3>Valor Ganho no Ano</h3>
+                                <span class="icon-badge">📈</span>
+                            </div>
+                            <div class="number" id="lblGanhoAno">R$ 0,00</div>
+                            <div class="card-footer-text">Acumulado do ano inteiro</div>
+                        </div>
+                    </div>
+
+                    <!-- BLOCOS VISUAIS -->
+                    <div class="dash-sections-grid">
+                        <div class="dash-box">
+                            <h4>Leads por Temperatura</h4>
+                            <p>Classifica os leads pelo nível de engajamento atual, ajudando a priorizar quem abordar primeiro.</p>
+                            
+                            <div class="donut-container">
+                                <div class="donut-chart" id="donutChartElement">
+                                    <div class="donut-hole">
+                                        <span class="donut-total-num" id="donutTotalVal">0</span>
+                                        <span class="donut-total-label">TOTAL</span>
+                                    </div>
+                                </div>
+
+                                <div class="donut-legend-grid">
+                                    <div class="legend-item-col">
+                                        <div class="legend-label-top"><span class="dot dot-quente"></span> Quente</div>
+                                        <div class="legend-percent" id="pctQuente">0%</div>
+                                        <div class="legend-desc">Alta chance</div>
+                                    </div>
+                                    <div class="legend-item-col">
+                                        <div class="legend-label-top"><span class="dot dot-morno"></span> Morno</div>
+                                        <div class="legend-percent" id="pctMorno">0%</div>
+                                        <div class="legend-desc">Em nutrição</div>
+                                    </div>
+                                    <div class="legend-item-col">
+                                        <div class="legend-label-top"><span class="dot dot-frio"></span> Frio</div>
+                                        <div class="legend-percent" id="pctFrio">0%</div>
+                                        <div class="legend-desc">Sem interação</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dash-box">
+                            <h4>Resumo Geral</h4>
+                            <p>Métricas de equipe e operação.</p>
+                            <div class="temp-row-item">
+                                <div class="temp-info-left">Total de Cadastros</div>
+                                <div id="lblTotalCadastrosResumo" style="font-weight: bold;">0</div>
+                            </div>
+                            <div class="temp-row-item">
+                                <div class="temp-info-left">Total de Vendas</div>
+                                <div id="lblTotalVendasResumo" style="font-weight: bold;">0</div>
+                            </div>
+                            <div class="temp-row-item">
+                                <div class="temp-info-left">Total de Funcionários</div>
+                                <div id="lblTotalFuncionarios" style="font-weight: bold;">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 2: LEADS / CLIENTES -->
+                <div id="leads" class="tab-content">
+                    <div class="leads-header">
+                        <h3>Gerenciamento de Leads e Clientes</h3>
+                        <button class="btn" onclick="abrirPainelNovo()">+ Novo lead</button>
+                    </div>
+
+                    <div class="panel" id="painelCadastroLead">
+                        <h3 id="tituloPainelLead">Cadastrar Novo Cliente / Lead</h3>
+                        <input type="hidden" id="editIndex" value="-1">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nome Completo</label>
+                                <input type="text" id="leadNome" placeholder="Nome e Sobrenome">
+                                <span id="erroNome" class="erro-msg">Digite o nome completo</span>
+                            </div>
+                            <div class="form-group">
+                                <label>E-mail</label>
+                                <input type="text" id="leadEmail" placeholder="email@exemplo.com">
+                                <span id="erroEmail" class="erro-msg">E-mail inválido (obrigatório '@')</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Telefone</label>
+                                <input type="text" id="leadTelefone" placeholder="(00) 00000-0000" maxlength="15" oninput="mascaraTelefone(this)">
+                                <span id="erroTelefone" class="erro-msg">Telefone incompleto</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Serviço Contratado</label>
+                                <input type="text" id="leadServico" placeholder="Ex: Consultoria">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Temperatura</label>
+                                <select id="leadTemperatura">
+                                    <option value="frio">Frio</option>
+                                    <option value="morno" selected>Morno</option>
+                                    <option value="quente">Quente</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Valor Pago (R$)</label>
+                                <input type="number" id="leadValor" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label>Data do Pagamento</label>
+                                <input type="date" id="leadData">
+                            </div>
+                        </div>
+
+                        <h3 style="margin-top: 20px;">Endereço Completo</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Rua</label>
+                                <input type="text" id="endRua" placeholder="Nome da rua / avenida">
+                            </div>
+                            <div class="form-group">
+                                <label>Bairro</label>
+                                <input type="text" id="endBairro" placeholder="Nome do bairro">
+                            </div>
+                            <div class="form-group">
+                                <label>Número</label>
+                                <input type="text" id="endNumero" placeholder="Nº">
+                            </div>
+                            <div class="form-group">
+                                <label>Complemento</label>
+                                <input type="text" id="endComplemento" placeholder="Apto, Bloco, etc.">
+                            </div>
+                            <div class="form-group">
+                                <label>Cidade</label>
+                                <input type="text" id="endCidade" placeholder="Nome da cidade">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label>Observações</label>
+                                <textarea id="leadObs" rows="3" placeholder="Insira observações importantes sobre o lead..."></textarea>
+                            </div>
+                        </div>
+
+                        <button class="btn" id="btnSalvarLead" onclick="salvarLead()">Salvar Cliente</button>
+                        <button class="btn btn-secondary" onclick="fecharPainelCadastro()">Cancelar</button>
+                    </div>
+
+                    <div class="panel mostrar" style="display: block;">
+                        <h3>Lista de Clientes Cadastrados</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fav</th>
+                                    <th>Nome Completo</th>
+                                    <th>E-mail</th>
+                                    <th>Telefone</th>
+                                    <th>Serviço</th>
+                                    <th>Temperatura</th>
+                                    <th>Valor</th>
+                                    <th>Endereço</th>
+                                    <th>Cadastrado Por</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaLeads">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ABA 3: FINANCEIRO (Restrito a AdminGhost) -->
+                <div id="financeiro" class="tab-content">
+                    <div class="leads-header">
+                        <h3>Controle Financeiro</h3>
+                    </div>
+
+                    <div class="panel mostrar" style="display: block;">
+                        <h3>Lançar Custos / Investimentos</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Descrição do Investimento</label>
+                                <input type="text" id="invDescricao" placeholder="Ex: Anúncios Meta Ads">
+                            </div>
+                            <div class="form-group">
+                                <label>Valor Investido (R$)</label>
+                                <input type="number" id="invValor" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label>Data</label>
+                                <input type="date" id="invData">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="salvarInvestimento()">Adicionar Investimento</button>
+                    </div>
+
+                    <div class="panel mostrar" style="display: block;">
+                        <h3>Extrato de Investimentos / Vendas</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Descrição / Cliente</th>
+                                    <th>Valor</th>
+                                    <th>Data</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaInvestimentos">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ABA 4: FUNCIONÁRIOS (Restrito a AdminGhost) -->
+                <div id="funcionarios" class="tab-content">
+                    <div class="panel mostrar" style="display: block;">
+                        <h3 id="tituloPainelFunc">Cadastrar Funcionário</h3>
+                        <input type="hidden" id="editFuncIndex" value="-1">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nome do Funcionário</label>
+                                <input type="text" id="funcNome" placeholder="Nome completo">
+                            </div>
+                            <div class="form-group">
+                                <label>Cargo / Função</label>
+                                <input type="text" id="funcCargo" placeholder="Ex: Desenvolvedor">
+                            </div>
+                        </div>
+                        <button class="btn" id="btnSalvarFunc" onclick="salvarFuncionario()">Cadastrar Funcionário</button>
+                        <button class="btn btn-secondary" id="btnCancelarFunc" style="display: none;" onclick="cancelarEdicaoFunc()">Cancelar</button>
+                    </div>
+
+                    <div class="panel mostrar" style="display: block;">
+                        <h3>Equipe Cadastrada</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Cargo</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaFuncionarios">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ABA 5: CONTAS / ACESSOS (Restrito a AdminGhost) -->
+                <div id="contas" class="tab-content">
+                    <div class="panel mostrar" style="display: block;">
+                        <h3>Criar Nova Conta de Acesso para Funcionário</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Usuário de Acesso</label>
+                                <input type="text" id="novoUsuarioLogin" placeholder="Ex: funcionario1">
+                            </div>
+                            <div class="form-group">
+                                <label>Senha</label>
+                                <input type="password" id="novoUsuarioSenha" placeholder="********">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="criarContaFuncionario()">Criar Conta de Acesso</button>
+                    </div>
+
+                    <div class="panel mostrar" style="display: block;">
+                        <h3>Contas Cadastradas no Sistema</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Usuário</th>
+                                    <th>Tipo de Acesso</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaContas">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Contas armazenadas em localStorage ou padrão inicial
+        let usuariosCadastrados = JSON.parse(localStorage.getItem('db_usuarios')) || [
+            { usuario: "AdminGhost", senha: "Admin123", admin: true }
+        ];
+
+        let dadosLeads = JSON.parse(localStorage.getItem('db_leads')) || [];
+        let dadosFuncionarios = JSON.parse(localStorage.getItem('db_funcionarios')) || [];
+        let dadosInvestimentos = JSON.parse(localStorage.getItem('db_investimentos')) || [];
+        let usuarioAtual = "";
+
+        window.onload = function() {
+            const usuarioLogado = localStorage.getItem('usuario_logado');
+            if (usuarioLogado) {
+                liberarAcesso(usuarioLogado);
+            }
+            document.getElementById('leadData').valueAsDate = new Date();
+            document.getElementById('invData').valueAsDate = new Date();
+        };
+
+        function fazerLogin() {
+            const usuarioInput = document.getElementById('userInput').value.trim();
+            const senhaInput = document.getElementById('passInput').value.trim();
+
+            const encontrado = usuariosCadastrados.find(
+                u => u.usuario === usuarioInput && u.senha === senhaInput
+            );
+
+            if (encontrado) {
+                localStorage.setItem('usuario_logado', encontrado.usuario);
+                liberarAcesso(encontrado.usuario);
+            } else {
+                alert("Usuário ou senha incorretos!");
+            }
+        }
+
+        function liberarAcesso(nomeUsuario) {
+            usuarioAtual = nomeUsuario;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'grid';
+            document.getElementById('userNameDisplay').innerText = nomeUsuario;
+
+            // Verificar se é o admin principal (AdminGhost)
+            const isAdmin = (nomeUsuario === "AdminGhost");
+
+            // Ocultar ou mostrar abas administrativas para usuários comuns
+            document.getElementById('menuFinanceiro').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('menuFuncionarios').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('menuContas').style.display = isAdmin ? 'block' : 'none';
+
+            renderizarTabelaLeads();
+            renderizarTabelaFuncionarios();
+            renderizarTabelaInvestimentos(); 
+            renderizarTabelaContas();
+            atualizarDashboard();
+        }
+
+        function fazerLogout() {
+            localStorage.removeItem('usuario_logado');
+            document.getElementById('app-screen').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('userInput').value = '';
+            document.getElementById('passInput').value = '';
+        }
+
+        function mudarAba(idAba, elementoMenu) {
+            // Restrição de segurança caso usuário comum tente burlar via URL ou script
+            if (usuarioAtual !== "AdminGhost" && (idAba === 'financeiro' || idAba === 'funcionarios' || idAba === 'contas')) {
+                alert("Acesso restrito apenas à conta administradora (AdminGhost).");
+                return;
+            }
+
+            document.querySelectorAll('.tab-content').forEach(aba => {
+                aba.classList.remove('active');
+            });
+            document.querySelectorAll('.sidebar-menu li').forEach(li => {
+                li.classList.remove('active');
+            });
+            
+            document.getElementById(idAba).classList.add('active');
+            elementoMenu.classList.add('active');
+        }
+
+        function mascaraTelefone(input) {
+            let v = input.value.replace(/\D/g, '');
+            if (v.length > 11) v = v.substring(0, 11);
+            
+            if (v.length > 10) {
+                v = v.replace(/^(\d{2})(\d{5})(\d{4}).*/, '($1) $2-$3');
+            } else if (v.length > 5) {
+                v = v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, '($1) $2-$3');
+            } else if (v.length > 2) {
+                v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+            } else if (v.length > 0) {
+                v = v.replace(/^(\d*)/, '($1');
+            }
+            input.value = v;
+        }
+
+        function abrirPainelNovo() {
+            document.getElementById('tituloPainelLead').innerText = "Cadastrar Novo Cliente / Lead";
+            document.getElementById('btnSalvarLead').innerText = "Salvar Cliente";
+            document.getElementById('editIndex').value = "-1";
+            limparFormularioLead();
+            document.getElementById('painelCadastroLead').classList.add('mostrar');
+        }
+
+        function fecharPainelCadastro() {
+            document.getElementById('painelCadastroLead').classList.remove('mostrar');
+        }
+
+        function limparFormularioLead() {
+            document.getElementById('leadNome').value = '';
+            document.getElementById('leadEmail').value = '';
+            document.getElementById('leadTelefone').value = '';
+            document.getElementById('leadServico').value = '';
+            document.getElementById('leadTemperatura').value = 'morno';
+            document.getElementById('leadValor').value = '';
+            document.getElementById('leadData').valueAsDate = new Date();
+            document.getElementById('endRua').value = '';
+            document.getElementById('endBairro').value = '';
+            document.getElementById('endNumero').value = '';
+            document.getElementById('endComplemento').value = '';
+            document.getElementById('endCidade').value = '';
+            document.getElementById('leadObs').value = '';
+            document.getElementById('erroNome').style.display = 'none';
+            document.getElementById('erroEmail').style.display = 'none';
+            document.getElementById('erroTelefone').style.display = 'none';
+        }
+
+        function salvarLead() {
+            const index = parseInt(document.getElementById('editIndex').value);
+            const nome = document.getElementById('leadNome').value.trim();
+            const email = document.getElementById('leadEmail').value.trim();
+            const telefone = document.getElementById('leadTelefone').value.trim();
+            const servico = document.getElementById('leadServico').value.trim();
+            const temperatura = document.getElementById('leadTemperatura').value;
+            const valor = parseFloat(document.getElementById('leadValor').value) || 0;
+            const dataPagamento = document.getElementById('leadData').value;
+
+            const rua = document.getElementById('endRua').value.trim();
+            const bairro = document.getElementById('endBairro').value.trim();
+            const numero = document.getElementById('endNumero').value.trim();
+            const complemento = document.getElementById('endComplemento').value.trim();
+            const cidade = document.getElementById('endCidade').value.trim();
+            const obs = document.getElementById('leadObs').value.trim();
+
+            const erroNome = document.getElementById('erroNome');
+            const erroEmail = document.getElementById('erroEmail');
+            const erroTelefone = document.getElementById('erroTelefone');
+
+            let temErro = false;
+
+            if (nome.split(' ').length < 2) {
+                erroNome.style.display = 'block';
+                temErro = true;
+            } else {
+                erroNome.style.display = 'none';
+            }
+
+            if (!email.includes('@')) {
+                erroEmail.style.display = 'block';
+                temErro = true;
+            } else {
+                erroEmail.style.display = 'none';
+            }
+
+            if (telefone.length < 14) {
+                erroTelefone.style.display = 'block';
+                temErro = true;
+            } else {
+                erroTelefone.style.display = 'none';
+            }
+
+            if (temErro) return;
+
+            const enderecoCompleto = `${rua}, ${bairro} - Nº ${numero} ${complemento ? ', ' + complemento : ''} - ${cidade}`;
+
+            if (index === -1) {
+                dadosLeads.push({
+                    nome, email, telefone, servico, temperatura, valor, dataPagamento,
+                    endereco: enderecoCompleto, obs, cadastradoPor: usuarioAtual, favorito: false
+                });
+                alert("Cliente cadastrado com sucesso!");
+            } else {
+                dadosLeads[index].nome = nome;
+                dadosLeads[index].email = email;
+                dadosLeads[index].telefone = telefone;
+                dadosLeads[index].servico = servico;
+                dadosLeads[index].temperatura = temperatura;
+                dadosLeads[index].valor = valor;
+                dadosLeads[index].dataPagamento = dataPagamento;
+                dadosLeads[index].endereco = enderecoCompleto;
+                dadosLeads[index].obs = obs;
+                alert("Cliente atualizado com sucesso!");
+            }
+
+            localStorage.setItem('db_leads', JSON.stringify(dadosLeads));
+            renderizarTabelaLeads();
+            renderizarTabelaInvestimentos();
+            atualizarDashboard();
+            fecharPainelCadastro();
+        }
+
+        function renderizarTabelaLeads() {
+            const tbody = document.getElementById('tabelaLeads');
+            tbody.innerHTML = '';
+            
+            dadosLeads.forEach((lead, index) => {
+                let tempClass = 'temp-morno';
+                if (lead.temperatura === 'frio') tempClass = 'temp-frio';
+                if (lead.temperatura === 'quente') tempClass = 'temp-quente';
+
+                // Funcionários comuns podem cadastrar e editar leads normalmente conforme solicitado
+                tbody.innerHTML += `
+                    <tr>
+                        <td>
+                            <button class="btn-icon" onclick="toggleFavorito(${index})">
+                                ${lead.favorito ? '⭐' : '☆'}
+                            </button>
+                        </td>
+                        <td><strong>${lead.nome}</strong></td>
+                        <td>${lead.email}</td>
+                        <td>${lead.telefone}</td>
+                        <td>${lead.servico || '-'}</td>
+                        <td><span class="badge-temp ${tempClass}">${lead.temperatura}</span></td>
+                        <td>R$ ${(lead.valor || 0).toFixed(2)}</td>
+                        <td>${lead.endereco}</td>
+                        <td>${lead.cadastradoPor || 'Admin'}</td>
+                        <td>
+                            <button class="btn-icon" title="Editar" onclick="editarLead(${index})">✏️</button>
+                            <button class="btn-icon" title="Excluir" onclick="excluirLead(${index})">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function toggleFavorito(index) {
+            dadosLeads[index].favorito = !dadosLeads[index].favorito;
+            localStorage.setItem('db_leads', JSON.stringify(dadosLeads));
+            renderizarTabelaLeads();
+        }
+
+        function editarLead(index) {
+            const lead = dadosLeads[index];
+            document.getElementById('tituloPainelLead').innerText = "Editar Cliente / Lead";
+            document.getElementById('btnSalvarLead').innerText = "Atualizar Cliente";
+            document.getElementById('editIndex').value = index;
+
+            document.getElementById('leadNome').value = lead.nome;
+            document.getElementById('leadEmail').value = lead.email;
+            document.getElementById('leadTelefone').value = lead.telefone;
+            document.getElementById('leadServico').value = lead.servico || '';
+            document.getElementById('leadTemperatura').value = lead.temperatura || 'morno';
+            document.getElementById('leadValor').value = lead.valor || '';
+            document.getElementById('leadData').value = lead.dataPagamento || '';
+            document.getElementById('leadObs').value = lead.obs || '';
+
+            document.getElementById('endRua').value = '';
+            document.getElementById('endBairro').value = '';
+            document.getElementById('endNumero').value = '';
+            document.getElementById('endComplemento').value = '';
+            document.getElementById('endCidade').value = '';
+
+            document.getElementById('painelCadastroLead').classList.add('mostrar');
+        }
+
+        function excluirLead(index) {
+            if (confirm("Deseja realmente excluir este lead/cliente?")) {
+                dadosLeads.splice(index, 1);
+                localStorage.setItem('db_leads', JSON.stringify(dadosLeads));
+                renderizarTabelaLeads();
+                renderizarTabelaInvestimentos();
+                atualizarDashboard();
+            }
+        }
+
+        function salvarInvestimento() {
+            if (usuarioAtual !== "AdminGhost") {
+                alert("Apenas a conta AdminGhost pode gerenciar investimentos.");
+                return;
+            }
+            const desc = document.getElementById('invDescricao').value.trim();
+            const val = parseFloat(document.getElementById('invValor').value) || 0;
+            const data = document.getElementById('invData').value;
+
+            if(!desc || val <= 0) {
+                alert("Preencha a descrição e um valor válido.");
+                return;
+            }
+
+            dadosInvestimentos.push({ desc, val, data });
+            localStorage.setItem('db_investimentos', JSON.stringify(dadosInvestimentos));
+            
+            document.getElementById('invDescricao').value = '';
+            document.getElementById('invValor').value = '';
+            document.getElementById('invData').valueAsDate = new Date();
+
+            renderizarTabelaInvestimentos(); 
+            alert("Investimento registrado com sucesso!");
+        }
+
+        function renderizarTabelaInvestimentos() {
+            const tbody = document.getElementById('tabelaInvestimentos');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            let itensExtrato = [];
+
+            dadosInvestimentos.forEach((inv, i) => {
+                itensExtrato.push({
+                    tipo: 'Investimento',
+                    descricao: inv.desc,
+                    valor: inv.val,
+                    data: inv.data,
+                    cor: 'var(--danger-color)',
+                    sinal: '- ',
+                    indexOriginal: i,
+                    origem: 'investimento'
+                });
+            });
+
+            dadosLeads.forEach((lead, i) => {
+                if ((lead.valor || 0) > 0) {
+                    itensExtrato.push({
+                        tipo: 'Venda',
+                        descricao: `${lead.nome} (${lead.servico || 'Serviço Geral'})`,
+                        valor: lead.valor,
+                        data: lead.dataPagamento || '',
+                        cor: 'var(--success-color)',
+                        sinal: '+ ',
+                        indexOriginal: i,
+                        origem: 'venda'
+                    });
+                }
+            });
+
+            itensExtrato.forEach((item) => {
+                let dataFormatada = item.data ? item.data.split('-').reverse().join('/') : '-';
+                
+                let acaoBtn = item.origem === 'investimento' 
+                    ? `<button class="btn-icon" title="Excluir" onclick="excluirInvestimento(${item.indexOriginal})">🗑️</button>`
+                    : `<span style="color: #94a3b8; font-size: 11px;">Gerenciado em Leads</span>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${item.tipo}</strong></td>
+                        <td>${item.descricao}</td>
+                        <td style="color: ${item.cor}; font-weight: bold;">${item.sinal}R$ ${Number(item.valor).toFixed(2)}</td>
+                        <td>${dataFormatada}</td>
+                        <td>${acaoBtn}</td>
+                    </tr>
+                `;
+            });
+
+            if (itensExtrato.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #64748b;">Nenhum lançamento registrado.</td></tr>`;
+            }
+        }
+
+        function excluirInvestimento(index) {
+            if (usuarioAtual !== "AdminGhost") return;
+            if (confirm("Deseja excluir este investimento?")) {
+                dadosInvestimentos.splice(index, 1);
+                localStorage.setItem('db_investimentos', JSON.stringify(dadosInvestimentos));
+                renderizarTabelaInvestimentos();
+            }
+        }
+
+        // GERENCIAMENTO DE FUNCIONÁRIOS
+        function salvarFuncionario() {
+            if (usuarioAtual !== "AdminGhost") return;
+            const index = parseInt(document.getElementById('editFuncIndex').value);
+            const nome = document.getElementById('funcNome').value.trim();
+            const cargo = document.getElementById('funcCargo').value.trim();
+
+            if(!nome) {
+                alert("Preencha o nome do funcionário.");
+                return;
+            }
+
+            if (index === -1) {
+                dadosFuncionarios.push({ nome, cargo });
+                alert("Funcionário cadastrado com sucesso!");
+            } else {
+                dadosFuncionarios[index].nome = nome;
+                dadosFuncionarios[index].cargo = cargo;
+                alert("Funcionário atualizado com sucesso!");
+                cancelarEdicaoFunc();
+            }
+
+            localStorage.setItem('db_funcionarios', JSON.stringify(dadosFuncionarios));
+            
+            document.getElementById('funcNome').value = '';
+            document.getElementById('funcCargo').value = '';
+
+            renderizarTabelaFuncionarios();
+            atualizarDashboard();
+        }
+
+        function renderizarTabelaFuncionarios() {
+            const tbody = document.getElementById('tabelaFuncionarios');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            dadosFuncionarios.forEach((func, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${func.nome}</strong></td>
+                        <td>${func.cargo || '-'}</td>
+                        <td>
+                            <button class="btn-icon" title="Editar" onclick="editarFuncionario(${index})">✏️</button>
+                            <button class="btn-icon" title="Excluir" onclick="excluirFuncionario(${index})">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function editarFuncionario(index) {
+            if (usuarioAtual !== "AdminGhost") return;
+            const func = dadosFuncionarios[index];
+            document.getElementById('tituloPainelFunc').innerText = "Editar Funcionário";
+            document.getElementById('btnSalvarFunc').innerText = "Atualizar Funcionário";
+            document.getElementById('btnCancelarFunc').style.display = 'inline-block';
+            document.getElementById('editFuncIndex').value = index;
+
+            document.getElementById('funcNome').value = func.nome;
+            document.getElementById('funcCargo').value = func.cargo || '';
+        }
+
+        function cancelarEdicaoFunc() {
+            document.getElementById('tituloPainelFunc').innerText = "Cadastrar Funcionário";
+            document.getElementById('btnSalvarFunc').innerText = "Cadastrar Funcionário";
+            document.getElementById('btnCancelarFunc').style.display = 'none';
+            document.getElementById('editFuncIndex').value = "-1";
+            document.getElementById('funcNome').value = '';
+            document.getElementById('funcCargo').value = '';
+        }
+
+        function excluirFuncionario(index) {
+            if (usuarioAtual !== "AdminGhost") return;
+            if (confirm("Deseja realmente excluir este funcionário?")) {
+                dadosFuncionarios.splice(index, 1);
+                localStorage.setItem('db_funcionarios', JSON.stringify(dadosFuncionarios));
+                renderizarTabelaFuncionarios();
+                atualizarDashboard();
+            }
+        }
+
+        // GERENCIAMENTO DE CONTAS DE ACESSO
+        function criarContaFuncionario() {
+            if (usuarioAtual !== "AdminGhost") return;
+            const u = document.getElementById('novoUsuarioLogin').value.trim();
+            const s = document.getElementById('novoUsuarioSenha').value.trim();
+
+            if (!u || !s) {
+                alert("Preencha o usuário e a senha.");
+                return;
+            }
+
+            if (usuariosCadastrados.some(item => item.usuario === u)) {
+                alert("Este nome de usuário já existe!");
+                return;
+            }
+
+            usuariosCadastrados.push({ usuario: u, senha: s, admin: false });
+            localStorage.setItem('db_usuarios', JSON.stringify(usuariosCadastrados));
+
+            document.getElementById('novoUsuarioLogin').value = '';
+            document.getElementById('novoUsuarioSenha').value = '';
+            renderizarTabelaContas();
+            alert("Conta criada com sucesso!");
+        }
+
+        function renderizarTabelaContas() {
+            const tbody = document.getElementById('tabelaContas');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            usuariosCadastrados.forEach((item, index) => {
+                let tipo = item.admin ? "Administrador (AdminGhost)" : "Funcionário (Colaborador)";
+                let acoes = item.admin ? "Acesso Principal" : `<button class="btn-icon" title="Excluir Conta" onclick="excluirConta(${index})">🗑️</button>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${item.usuario}</strong></td>
+                        <td>${tipo}</td>
+                        <td>${acoes}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function excluirConta(index) {
+            if (usuarioAtual !== "AdminGhost") return;
+            if (confirm("Deseja excluir esta conta de acesso?")) {
+                usuariosCadastrados.splice(index, 1);
+                localStorage.setItem('db_usuarios', JSON.stringify(usuariosCadastrados));
+                renderizarTabelaContas();
+            }
+        }
+
+        function atualizarDashboard() {
+            const totalLeads = dadosLeads.length;
+            const quentes = dadosLeads.filter(l => l.temperatura === 'quente').length;
+            const mornos = dadosLeads.filter(l => l.temperatura === 'morno').length;
+            const frios = dadosLeads.filter(l => l.temperatura === 'frio').length;
+
+            const totalVendas = dadosLeads.filter(l => (l.valor || 0) > 0).length;
+
+            document.getElementById('lblTotalLeads').innerText = totalLeads;
+            document.getElementById('lblQuentes').innerText = quentes;
+            document.getElementById('lblMornos').innerText = mornos;
+            document.getElementById('lblFrios').innerText = frios;
+
+            document.getElementById('lblTotalCadastrosResumo').innerText = totalLeads;
+            document.getElementById('lblTotalVendasResumo').innerText = totalVendas;
+            document.getElementById('lblTotalFuncionarios').innerText = dadosFuncionarios.length;
+
+            document.getElementById('donutTotalVal').innerText = totalLeads;
+
+            let pctQ = 0, pctM = 0, pctF = 0;
+            if (totalLeads > 0) {
+                pctQ = (quentes / totalLeads) * 100;
+                pctM = (mornos / totalLeads) * 100;
+                pctF = (frios / totalLeads) * 100;
+            }
+
+            document.getElementById('pctQuente').innerText = pctQ.toFixed(0) + '%';
+            document.getElementById('pctMorno').innerText = pctM.toFixed(0) + '%';
+            document.getElementById('pctFrio').innerText = pctF.toFixed(0) + '%';
+
+            const degQ = (quentes / (totalLeads || 1)) * 360;
+            const degM = degQ + (mornos / (totalLeads || 1)) * 360;
+
+            const corQuente = "#dc2626";
+            const corMorno = "#d97706";
+            const corFrio = "#0284c7";
+            const corVazio = "#e2e8f0";
+
+            const donutEl = document.getElementById('donutChartElement');
+            if (totalLeads === 0) {
+                donutEl.style.background = corVazio;
+            } else {
+                donutEl.style.background = `conic-gradient(
+                    ${corQuente} 0deg ${degQ}deg,
+                    ${corMorno} ${degQ}deg ${degM}deg,
+                    ${corFrio} ${degM}deg 360deg
+                )`;
+            }
+
+            const hoje = new Date();
+            const mesAtual = hoje.getMonth();
+            const anoAtual = hoje.getFullYear();
+
+            let ganhoMes = 0;
+            let ganhoAno = 0;
+
+            dadosLeads.forEach(lead => {
+                if(lead.dataPagamento) {
+                    const dataP = new Date(lead.dataPagamento + 'T00:00:00');
+                    const val = lead.valor || 0;
+                    if(dataP.getFullYear() === anoAtual) {
+                        ganhoAno += val;
+                        if(dataP.getMonth() === mesAtual) {
+                            ganhoMes += val;
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('lblGanhoMes').innerText = `R$ ${ganhoMes.toFixed(2)}`;
+            document.getElementById('lblGanhoAno').innerText = `R$ ${ganhoAno.toFixed(2)}`;
+        }
+    </script>
+</body>
+</html>
